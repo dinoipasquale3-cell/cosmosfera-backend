@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CosmoSfera Pro - Oroscopo con Dati Astrologici Reali</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #0a0a2e;
+            --bg-secondary: #151540;
+            --bg-tertiary: #1e1e50;
+            --text-primary: #e0e0ff;
+            --text-secondary: #a0a0cc;
+            --accent: #ff6b9d;
+            --accent2: #c44dff;
+            --accent3: #4d9eff;
+            --accent4: #ffd700;
+            --accent5: #00e5ff;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --success: #4caf84;
+            --error: #ff6b6b;
+            --warning: #ffa726;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f0e6ff;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f5f0ff;
+            --text-primary: #1a1a3e;
+            --text-secondary: #4a4a6a;
+            --accent: #ff4582;
+            --accent2: #8b33cc;
+            --accent3: #3366cc;
+            --accent4: #d4a800;
+            --accent5: #00838f;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+            background-image: 
+                radial-gradient(ellipse at 20% 50%, rgba(196, 77, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(77, 158, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(255, 107, 157, 0.08) 0%, transparent 50%);
+        }
+
+        .stars-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
+            background-image: 
+                radial-gradient(2px 2px at 5% 10%, rgba(255,255,255,0.9), transparent),
+                radial-gradient(1px 1px at 15% 25%, rgba(255,255,255,0.7), transparent),
+                radial-gradient(2px 2px at 25% 15%, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1px 1px at 35% 45%, rgba(255,255,255,0.6), transparent),
+                radial-gradient(2px 2px at 45% 30%, rgba(255,255,255,0.9), transparent),
+                radial-gradient(1px 1px at 55% 55%, rgba(255,255,255,0.7), transparent),
+                radial-gradient(2px 2px at 65% 20%, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1px 1px at 75% 60%, rgba(255,255,255,0.6), transparent),
+                radial-gradient(2px 2px at 85% 35%, rgba(255,255,255,0.9), transparent),
+                radial-gradient(1px 1px at 95% 50%, rgba(255,255,255,0.7), transparent),
+                radial-gradient(2px 2px at 10% 70%, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1px 1px at 30% 80%, rgba(255,255,255,0.6), transparent),
+                radial-gradient(2px 2px at 60% 75%, rgba(255,255,255,0.9), transparent),
+                radial-gradient(1px 1px at 80% 85%, rgba(255,255,255,0.7), transparent),
+                radial-gradient(2px 2px at 50% 90%, rgba(255,255,255,0.8), transparent);
+            background-size: 100% 100%;
+        }
+
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+
+        /* Header */
+        .header { text-align: center; padding: 40px 0 20px; }
+        .logo {
+            font-family: 'Orbitron', sans-serif; font-size: 3.2rem; font-weight: 900;
+            background: linear-gradient(135deg, var(--accent), var(--accent4), var(--accent2), var(--accent3));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            margin-bottom: 8px; letter-spacing: 3px;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+        @keyframes shimmer {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+        .subtitle { font-size: 1.1rem; color: var(--text-secondary); font-weight: 300; letter-spacing: 2px; }
+        .badge-pro {
+            display: inline-block; margin-top: 10px;
+            background: linear-gradient(135deg, var(--accent5), var(--accent3));
+            color: white; padding: 6px 16px; border-radius: 20px;
+            font-size: 0.75rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+        }
+        .badge-live {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(76, 175, 132, 0.2); color: var(--success);
+            padding: 4px 12px; border-radius: 20px; font-size: 0.7rem;
+            font-weight: 600; margin-left: 8px;
+        }
+        .live-pulse {
+            width: 8px; height: 8px; background: var(--success); border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.8); }
+        }
+
+        /* Theme toggle */
+        .theme-toggle {
+            position: fixed; top: 20px; right: 20px; z-index: 100;
+            background: var(--glass-bg); backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border); border-radius: 50px;
+            padding: 10px 18px; cursor: pointer; color: var(--text-primary);
+            font-family: 'Inter', sans-serif; font-size: 0.9rem;
+            transition: all 0.3s ease; display: flex; align-items: center; gap: 8px;
+        }
+        .theme-toggle:hover { transform: scale(1.05); box-shadow: var(--card-shadow); }
+
+        /* API Status */
+        .api-status {
+            position: fixed; top: 20px; left: 20px; z-index: 100;
+            background: var(--glass-bg); backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border); border-radius: 50px;
+            padding: 8px 15px; font-size: 0.75rem; display: flex;
+            align-items: center; gap: 6px; color: var(--text-secondary);
+        }
+        .api-dot { width: 6px; height: 6px; border-radius: 50%; }
+        .api-dot.online { background: var(--success); }
+        .api-dot.offline { background: var(--error); }
+        .api-dot.checking { background: var(--warning); animation: pulse 1s ease-in-out infinite; }
+
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex; justify-content: center; gap: 6px; margin-bottom: 25px;
+            flex-wrap: wrap; padding: 8px;
+            background: var(--glass-bg); backdrop-filter: blur(15px);
+            border-radius: 60px; border: 1px solid var(--glass-border);
+        }
+        .tab-btn {
+            padding: 10px 18px; background: transparent; border: none; border-radius: 50px;
+            color: var(--text-secondary); cursor: pointer;
+            font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 500;
+            transition: all 0.3s ease; white-space: nowrap;
+        }
+        .tab-btn:hover { color: var(--text-primary); background: rgba(196, 77, 255, 0.1); }
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white; font-weight: 600;
+            box-shadow: 0 4px 15px rgba(196, 77, 255, 0.4);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--glass-bg); backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); border-radius: 24px;
+            padding: 30px; box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4); }
+        .card-title {
+            font-family: 'Orbitron', sans-serif; font-size: 1.3rem; margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--accent), var(--accent3));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .card-title .icon { font-size: 1.6rem; -webkit-text-fill-color: initial; }
+        .card-subtitle { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; }
+
+        /* Grid */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .logo { font-size: 2rem; }
+            .tab-btn { padding: 8px 12px; font-size: 0.75rem; }
+            .card { padding: 20px; }
+        }
+
+        /* Form */
+        label { display: block; margin-bottom: 6px; color: var(--text-secondary); font-size: 0.85rem; font-weight: 500; }
+        select, input[type="date"] {
+            width: 100%; padding: 12px 15px; background: var(--bg-tertiary);
+            border: 1px solid var(--glass-border); border-radius: 12px;
+            color: var(--text-primary); font-size: 1rem; font-family: 'Inter', sans-serif;
+            cursor: pointer; transition: all 0.3s ease; margin-bottom: 15px;
+        }
+        select:focus, input:focus { outline: none; border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(196, 77, 255, 0.2); }
+        
+        .btn-primary {
+            display: block; width: 100%; padding: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border: none; border-radius: 50px; color: white;
+            font-size: 1rem; font-weight: 600; cursor: pointer;
+            transition: all 0.3s ease; font-family: 'Inter', sans-serif;
+            letter-spacing: 0.5px; text-align: center;
+        }
+        .btn-primary:hover { transform: scale(1.02); box-shadow: 0 6px 25px rgba(196, 77, 255, 0.5); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+        
+        .btn-secondary {
+            display: inline-block; padding: 10px 20px;
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            border-radius: 50px; color: var(--text-primary); cursor: pointer;
+            font-family: 'Inter', sans-serif; font-size: 0.9rem;
+            transition: all 0.3s ease; text-align: center; text-decoration: none;
+        }
+        .btn-secondary:hover { background: rgba(196, 77, 255, 0.2); border-color: var(--accent2); }
+        .btn-small { padding: 8px 16px; font-size: 0.8rem; width: auto; display: inline-block; }
+
+        /* Results */
+        .result-box {
+            margin-top: 20px; padding: 20px; background: var(--bg-tertiary);
+            border-radius: 16px; display: none; animation: fadeInUp 0.4s ease;
+        }
+        .result-box.show { display: block; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .result-date { color: var(--accent3); font-weight: 600; margin-bottom: 10px; font-size: 0.9rem; }
+        .result-text { line-height: 1.8; color: var(--text-secondary); font-size: 0.95rem; }
+        .result-highlight {
+            background: linear-gradient(135deg, rgba(196, 77, 255, 0.1), rgba(77, 158, 255, 0.1));
+            border-left: 3px solid var(--accent2); padding: 12px 16px;
+            border-radius: 0 12px 12px 0; margin: 15px 0;
+        }
+        .api-source {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 0.7rem; color: var(--text-secondary);
+            background: var(--glass-bg); padding: 3px 10px;
+            border-radius: 10px; margin-top: 10px;
+        }
+
+        /* Badges */
+        .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 15px; }
+        .badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 14px; background: var(--glass-bg);
+            border: 1px solid var(--glass-border); border-radius: 50px;
+            font-size: 0.85rem; color: var(--text-primary);
+        }
+        .badge.accent { background: rgba(196, 77, 255, 0.2); border-color: var(--accent2); }
+
+        /* Signs Grid */
+        .signs-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+        @media (max-width: 600px) { .signs-grid { grid-template-columns: repeat(4, 1fr); } }
+        .sign-card {
+            text-align: center; padding: 12px 6px; background: var(--glass-bg);
+            border: 2px solid transparent; border-radius: 14px; cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .sign-card:hover { background: rgba(196, 77, 255, 0.2); border-color: var(--accent2); transform: scale(1.05); }
+        .sign-card.selected {
+            background: linear-gradient(135deg, rgba(255, 107, 157, 0.3), rgba(196, 77, 255, 0.3));
+            border-color: var(--accent2); transform: scale(1.05);
+        }
+        .sign-emoji { font-size: 1.8rem; display: block; }
+        .sign-label { font-size: 0.65rem; margin-top: 4px; color: var(--text-secondary); display: block; font-weight: 500; }
+
+        /* Big elements */
+        .big-emoji { font-size: 4rem; text-align: center; display: block; margin: 15px 0; }
+        .big-text { text-align: center; font-family: 'Orbitron', sans-serif; font-size: 1.5rem; margin-bottom: 5px; }
+        .comp-score {
+            font-family: 'Orbitron', sans-serif; font-size: 3.5rem; text-align: center;
+            background: linear-gradient(135deg, var(--accent), var(--accent4), var(--accent2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            margin: 10px 0;
+        }
+
+        /* Element tags */
+        .element-tag {
+            display: inline-block; padding: 5px 12px; border-radius: 20px;
+            font-size: 0.8rem; font-weight: 600; margin: 5px;
+        }
+        .element-fuoco { background: rgba(255,107,107,0.2); color: #ff6b6b; }
+        .element-terra { background: rgba(76,175,132,0.2); color: #4caf84; }
+        .element-aria { background: rgba(100,180,255,0.2); color: #64b4ff; }
+        .element-acqua { background: rgba(130,130,255,0.2); color: #8282ff; }
+
+        /* Loading */
+        .spinner {
+            display: inline-block; width: 18px; height: 18px;
+            border: 2px solid var(--text-secondary); border-top-color: var(--accent2);
+            border-radius: 50%; animation: spin 0.7s linear infinite;
+            vertical-align: middle; margin-right: 8px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-overlay {
+            display: none; text-align: center; padding: 30px;
+            color: var(--text-secondary);
+        }
+        .loading-overlay.active { display: block; }
+
+        /* Tab content */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Footer */
+        .footer {
+            text-align: center; padding: 30px 20px; color: var(--text-secondary);
+            font-size: 0.85rem; border-top: 1px solid var(--glass-border); margin-top: 20px;
+        }
+        .footer a { color: var(--accent2); text-decoration: none; }
+
+        /* Retro compatibility fallback banner */
+        .fallback-banner {
+            display: none; background: rgba(255, 167, 38, 0.15);
+            border: 1px solid var(--warning); border-radius: 12px;
+            padding: 12px 16px; margin-bottom: 15px; font-size: 0.85rem;
+            color: var(--warning); text-align: center;
+        }
+        .fallback-banner.show { display: block; }
+    </style>
+</head>
+<body>
+    <div class="stars-bg"></div>
+
+    <!-- API Status -->
+    <div class="api-status" id="apiStatus">
+        <span class="api-dot checking" id="apiDot"></span>
+        <span id="apiStatusText">Verifica API...</span>
+    </div>
+
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambia tema">
+        <span id="themeIcon">🌙</span>
+        <span id="themeText">Dark</span>
+    </button>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="logo">COSMOSFERA</h1>
+            <p class="subtitle">✦ Oroscopi con Dati Astrologici Reali ✦</p>
+            <span class="badge-pro">PRO EDITION</span>
+            <span class="badge-live"><span class="live-pulse"></span> API Live</span>
+        </header>
+
+        <!-- Configurazione API -->
+        <div class="card" id="configCard" style="display:none;">
+            <h2 class="card-title"><span class="icon">⚙️</span> Configurazione API</h2>
+            <p class="card-subtitle">Inserisci l'URL del tuo backend proxy per attivare gli oroscopi reali.</p>
+            <label>URL Backend Proxy:</label>
+            <input type="text" id="apiUrl" placeholder="https://tuo-proxy.vercel.app/api/horoscope" 
+                   style="width:100%; padding:12px; background:var(--bg-tertiary); border:1px solid var(--glass-border); 
+                          border-radius:12px; color:var(--text-primary); font-family:'Inter',sans-serif; margin-bottom:15px;">
+            <button class="btn-primary" onclick="saveApiConfig()">💾 Salva Configurazione</button>
+            <p style="font-size:0.75rem; color:var(--text-secondary); margin-top:10px; text-align:center;">
+                🔐 La tua chiave API è al sicuro nel backend. Non viene mai esposta nel frontend.
+            </p>
+        </div>
+
+        <!-- Fallback Banner -->
+        <div class="fallback-banner" id="fallbackBanner">
+            ⚠️ <strong>Modalità Demo:</strong> API non configurata. Gli oroscopi mostrano dati dimostrativi. 
+            <a href="#" onclick="document.getElementById('configCard').style.display='block'; this.parentElement.classList.remove('show');" 
+               style="color:var(--accent2);">Configura ora</a> per dati reali.
+        </div>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-nav" role="tablist">
+            <button class="tab-btn active" data-tab="daily" role="tab">📅 Oggi</button>
+            <button class="tab-btn" data-tab="sign" role="tab">🔮 Segno</button>
+            <button class="tab-btn" data-tab="compatibility" role="tab">💕 Coppia</button>
+            <button class="tab-btn" data-tab="moon" role="tab">🌙 Luna</button>
+            <button class="tab-btn" data-tab="allsigns" role="tab">🌟 Segni</button>
+        </nav>
+
+        <!-- TAB 1: Oroscopo Giornaliero -->
+        <div class="tab-content active" id="tab-daily">
+            <div class="card">
+                <h2 class="card-title"><span class="icon">📅</span> Oroscopo del Giorno <span class="api-source">📡 via API</span></h2>
+                <p class="card-subtitle">Previsioni astrologiche reali calcolate oggi.</p>
+                <label>Scegli il tuo segno zodiacale:</label>
+                <select id="dailySignSelect"></select>
+                <button class="btn-primary" id="btnDaily" onclick="getDailyHoroscope()">✨ Ottieni oroscopo reale</button>
+                <div class="loading-overlay" id="dailyLoading"><span class="spinner"></span> Consulto i dati astrologici...</div>
+                <div id="dailyResult" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Calcola Segno -->
+        <div class="tab-content" id="tab-sign">
+            <div class="card">
+                <h2 class="card-title"><span class="icon">🔮</span> Scopri il Tuo Segno</h2>
+                <p class="card-subtitle">Inserisci la tua data di nascita per scoprire segno, elemento e caratteristiche.</p>
+                <label>Data di nascita:</label>
+                <input type="date" id="birthDate">
+                <button class="btn-primary" onclick="findSign()">🔍 Calcola il mio segno</button>
+                <div id="signResult" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Compatibilità -->
+        <div class="tab-content" id="tab-compatibility">
+            <div class="card">
+                <h2 class="card-title"><span class="icon">💕</span> Compatibilità di Coppia</h2>
+                <p class="card-subtitle">Analisi dell'affinità tra due segni zodiacali.</p>
+                <div class="grid-2">
+                    <div><label>Il tuo segno:</label><select id="sign1Select"></select></div>
+                    <div><label>Segno del partner:</label><select id="sign2Select"></select></div>
+                </div>
+                <button class="btn-primary" onclick="checkLove()">💘 Analizza affinità</button>
+                <div id="compResult" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- TAB 4: Fase Lunare -->
+        <div class="tab-content" id="tab-moon">
+            <div class="card">
+                <h2 class="card-title"><span class="icon">🌙</span> La Luna Oggi</h2>
+                <p class="card-subtitle">Scopri la fase lunare attuale e la sua influenza.</p>
+                <button class="btn-primary" onclick="showMoonPhase()">🌙 Calcola fase lunare</button>
+                <div id="moonResult" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- TAB 5: Tutti i Segni -->
+        <div class="tab-content" id="tab-allsigns">
+            <div class="card">
+                <h2 class="card-title"><span class="icon">🌟</span> Accesso Rapido ai Segni</h2>
+                <p class="card-subtitle">Clicca su un segno per leggere subito l'oroscopo del giorno con dati reali:</p>
+                <div class="signs-grid" id="allSignsGrid"></div>
+                <div id="quickResult" class="result-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>🌌 <strong>CosmoSfera Pro</strong> — Dati astrologici reali via API</p>
+        <p style="font-size:0.75rem; margin-top:5px;">
+            Richiede backend proxy per funzionamento completo · 
+            <a href="#" onclick="document.getElementById('configCard').style.display='block';">Configura API</a>
+        </p>
+    </footer>
+
+    <script>
+        // ============ CONFIGURAZIONE ============
+        // ⚠️ IMPORTANTE: Sostituisci con l'URL del tuo backend proxy dopo il deploy
+        let API_BASE_URL = localStorage.getItem('cosmosfera_api_url') || 'https://TUO-PROGETTO.vercel.app/api/proxy';
+        
+        // ============ DATABASE SEGNI ============
+        const zodiacSigns = [
+            { name: 'Ariete', emoji: '♈', element: 'Fuoco', dates: '21 Mar - 19 Apr', month: 3, day: 21,
+              traits: 'Coraggioso, determinato, impulsivo, leader nato.', ruling: 'Marte', quality: 'Cardinale' },
+            { name: 'Toro', emoji: '♉', element: 'Terra', dates: '20 Apr - 20 Mag', month: 4, day: 20,
+              traits: 'Paziente, affidabile, sensuale, ama il comfort.', ruling: 'Venere', quality: 'Fisso' },
+            { name: 'Gemelli', emoji: '♊', element: 'Aria', dates: '21 Mag - 20 Giu', month: 5, day: 21,
+              traits: 'Curioso, comunicativo, versatile, intelligente.', ruling: 'Mercurio', quality: 'Mutevole' },
+            { name: 'Cancro', emoji: '♋', element: 'Acqua', dates: '21 Giu - 22 Lug', month: 6, day: 21,
+              traits: 'Empatico, protettivo, intuitivo, legato alla famiglia.', ruling: 'Luna', quality: 'Cardinale' },
+            { name: 'Leone', emoji: '♌', element: 'Fuoco', dates: '23 Lug - 22 Ago', month: 7, day: 23,
+              traits: 'Carismatico, generoso, creativo, ama brillare.', ruling: 'Sole', quality: 'Fisso' },
+            { name: 'Vergine', emoji: '♍', element: 'Terra', dates: '23 Ago - 22 Set', month: 8, day: 23,
+              traits: 'Preciso, analitico, pratico, perfezionista.', ruling: 'Mercurio', quality: 'Mutevole' },
+            { name: 'Bilancia', emoji: '♎', element: 'Aria', dates: '23 Set - 22 Ott', month: 9, day: 23,
+              traits: 'Diplomatico, elegante, equo, ama l\'armonia.', ruling: 'Venere', quality: 'Cardinale' },
+            { name: 'Scorpione', emoji: '♏', element: 'Acqua', dates: '23 Ott - 21 Nov', month: 10, day: 23,
+              traits: 'Passionale, magnetico, intenso, misterioso.', ruling: 'Plutone', quality: 'Fisso' },
+            { name: 'Sagittario', emoji: '♐', element: 'Fuoco', dates: '22 Nov - 21 Dic', month: 11, day: 22,
+              traits: 'Ottimista, avventuroso, filosofo, ama la libertà.', ruling: 'Giove', quality: 'Mutevole' },
+            { name: 'Capricorno', emoji: '♑', element: 'Terra', dates: '22 Dic - 19 Gen', month: 12, day: 22,
+              traits: 'Ambizioso, disciplinato, responsabile, pragmatico.', ruling: 'Saturno', quality: 'Cardinale' },
+            { name: 'Acquario', emoji: '♒', element: 'Aria', dates: '20 Gen - 18 Feb', month: 1, day: 20,
+              traits: 'Innovativo, umanitario, indipendente, visionario.', ruling: 'Urano', quality: 'Fisso' },
+            { name: 'Pesci', emoji: '♓', element: 'Acqua', dates: '19 Feb - 20 Mar', month: 2, day: 19,
+              traits: 'Sensibile, artistico, sognatore, compassionevole.', ruling: 'Nettuno', quality: 'Mutevole' }
+        ];
+
+        // ============ OROSCOPI FALLBACK (quando API non disponibile) ============
+        const fallbackHoroscopes = {
+            Ariete: "Oggi Marte ti dona energia. È il momento di prendere iniziative. Sul lavoro, la tua grinta sarà notata. In amore, evita l'impulsività.",
+            Toro: "Venere ti avvolge di armonia. Apprezza le piccole gioie. Professionalmente, la costanza paga. In amore, mostra il tuo lato tenero.",
+            Gemelli: "Mercurio stimola la comunicazione. Fai nuovi incontri. Sul lavoro, il multitasking è il tuo alleato. In amore, sii sincero.",
+            Cancro: "La Luna amplifica l'intuito. Ascolta il cuore. In famiglia, porta armonia. Professionalmente, la creatività è favorita.",
+            Leone: "Il Sole splende su di te. Carisma al massimo. Sul lavoro, guida con sicurezza. In amore, passione alle stelle.",
+            Vergine: "Mercurio affina l'analisi. Risolvi problemi complessi. Professionalmente, precisione premiata. In amore, evita critiche.",
+            Bilancia: "Venere porta equilibrio. Media con grazia. Sul lavoro, collabora. In amore, cerca compromessi.",
+            Scorpione: "Plutone intensifica emozioni. Segui l'istinto. Professionalmente, determinazione vincente. In amore, passione profonda.",
+            Sagittario: "Giove porta fortuna. Nuove opportunità. Professionalmente, espandi orizzonti. In amore, avventura.",
+            Capricorno: "Saturno premia la disciplina. Raccogli risultati. Professionalmente, pianifica. In amore, costruisci.",
+            Acquario: "Urano stimola innovazione. Pensa fuori dagli schemi. Professionalmente, proponi idee. In amore, originalità.",
+            Pesci: "Nettuno amplifica sogni. Crea arte. Professionalmente, segui l'intuito. In amore, romanticismo."
+        };
+
+        // ============ INIZIALIZZAZIONE ============
+        function init() {
+            populateAllSelects();
+            populateAllSignsGrid();
+            setupTabs();
+            checkApiStatus();
+            
+            // Mostra config se non configurato
+            if (!API_BASE_URL) {
+                document.getElementById('fallbackBanner').classList.add('show');
+                document.getElementById('configCard').style.display = 'block';
+            }
+            
+            console.log('🌟 CosmoSfera Pro - Pronta!');
+            console.log('📡 API URL:', API_BASE_URL || 'Non configurata (modalità demo)');
+        }
+
+        function populateAllSelects() {
+            const selects = ['dailySignSelect', 'sign1Select', 'sign2Select'];
+            selects.forEach(id => {
+                const select = document.getElementById(id);
+                if (!select) return;
+                select.innerHTML = '<option value="">-- Scegli il tuo segno --</option>';
+                zodiacSigns.forEach(s => {
+                    select.innerHTML += `<option value="${s.name}">${s.emoji} ${s.name}</option>`;
+                });
+            });
+        }
+
+        function populateAllSignsGrid() {
+            const grid = document.getElementById('allSignsGrid');
+            grid.innerHTML = zodiacSigns.map(s => `
+                <div class="sign-card" onclick="quickHoroscope('${s.name}', this)" data-sign="${s.name}">
+                    <span class="sign-emoji">${s.emoji}</span>
+                    <span class="sign-label">${s.name}</span>
+                </div>
+            `).join('');
+        }
+
+        function setupTabs() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    switchTab(tabId, this);
+                });
+            });
+        }
+
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            const tab = document.getElementById('tab-' + tabId);
+            if (tab) tab.classList.add('active');
+            if (btnElement) btnElement.classList.add('active');
+        }
+
+        // ============ CONFIGURAZIONE API ============
+        function saveApiConfig() {
+            const url = document.getElementById('apiUrl').value.trim();
+            if (!url) {
+                alert('Inserisci un URL valido per il backend proxy.');
+                return;
+            }
+            API_BASE_URL = url;
+            localStorage.setItem('cosmosfera_api_url', url);
+            document.getElementById('configCard').style.display = 'none';
+            document.getElementById('fallbackBanner').classList.remove('show');
+            checkApiStatus();
+            alert('✅ Configurazione salvata! Ora puoi ottenere oroscopi con dati reali.');
+        }
+
+        async function checkApiStatus() {
+            const dot = document.getElementById('apiDot');
+            const text = document.getElementById('apiStatusText');
+            
+            if (!API_BASE_URL) {
+                dot.className = 'api-dot offline';
+                text.textContent = 'API non configurata';
+                return;
+            }
+
+            dot.className = 'api-dot checking';
+            text.textContent = 'Verifica...';
+
+            try {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 5000);
+                
+                const response = await fetch(`${API_BASE_URL}?sign=aries&day=today`, {
+                    signal: controller.signal
+                });
+                clearTimeout(timeout);
+
+                if (response.ok) {
+                    dot.className = 'api-dot online';
+                    text.textContent = 'API Connessa';
+                    document.getElementById('fallbackBanner').classList.remove('show');
+                } else {
+                    throw new Error('API error');
+                }
+            } catch (error) {
+                dot.className = 'api-dot offline';
+                text.textContent = 'API Offline';
+                document.getElementById('fallbackBanner').classList.add('show');
+            }
+        }
+
+        // ============ OROSCOPO GIORNALIERO (API REALE + FALLBACK) ============
+        async function getDailyHoroscope() {
+            const sign = document.getElementById('dailySignSelect').value;
+            const resultDiv = document.getElementById('dailyResult');
+            const loadingDiv = document.getElementById('dailyLoading');
+            const btn = document.getElementById('btnDaily');
+
+            if (!sign) {
+                showMessage(resultDiv, '⚠️ Seleziona un segno zodiacale.', 'error');
+                return;
+            }
+
+            // Mostra loading
+            loadingDiv.classList.add('active');
+            resultDiv.classList.remove('show');
+            btn.disabled = true;
+            btn.textContent = '⏳ Consulto i dati astrologici...';
+
+            try {
+                let horoscopeData = null;
+                let isRealData = false;
+
+                // Prova a chiamare l'API reale
+                if (API_BASE_URL) {
+                    try {
+                        const controller = new AbortController();
+                        const timeout = setTimeout(() => controller.abort(), 8000);
+                        
+                        const response = await fetch(
+                            `${API_BASE_URL}?sign=${encodeURIComponent(sign.toLowerCase())}&day=today`,
+                            { signal: controller.signal }
+                        );
+                        clearTimeout(timeout);
+
+                        if (response.ok) {
+                            horoscopeData = await response.json();
+                            isRealData = true;
+                        }
+                    } catch (apiError) {
+                        console.warn('API non raggiungibile, uso fallback:', apiError.message);
+                    }
+                }
+
+                // Se API fallisce, usa fallback
+                if (!horoscopeData) {
+                    horoscopeData = {
+                        description: fallbackHoroscopes[sign] || 'Oroscopo non disponibile per oggi.',
+                        current_date: new Date().toLocaleDateString('it-IT', { 
+                            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' 
+                        }),
+                        lucky_number: Math.floor(Math.random() * 90) + 1,
+                        color: ['Rosso', 'Blu', 'Verde', 'Viola', 'Oro'][Math.floor(Math.random() * 5)],
+                        mood: ['Energico', 'Riflessivo', 'Gioioso', 'Determinato', 'Creativo'][Math.floor(Math.random() * 5)],
+                        is_fallback: true
+                    };
+                }
+
+                // Mostra risultato
+                const today = new Date().toLocaleDateString('it-IT', { 
+                    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' 
+                });
+
+                resultDiv.innerHTML = `
+                    <p class="result-date">📅 ${horoscopeData.current_date || today}</p>
+                    <div class="result-highlight">
+                        <p class="result-text">${horoscopeData.description}</p>
+                    </div>
+                    <div class="badge-row">
+                        <span class="badge accent">🔢 Fortuna: <strong>${horoscopeData.lucky_number || '—'}</strong></span>
+                        <span class="badge">🎨 Colore: <strong>${horoscopeData.color || '—'}</strong></span>
+                        <span class="badge">😊 Umore: <strong>${horoscopeData.mood || '—'}</strong></span>
+                    </div>
+                    <span class="api-source">
+                        ${isRealData ? '✅ Dati astrologici reali' : '⚠️ Dati dimostrativi (API non configurata)'}
+                    </span>
+                `;
+                resultDiv.classList.add('show');
+
+            } catch (error) {
+                showMessage(resultDiv, '❌ Errore nel recupero dei dati. Riprova più tardi.', 'error');
+                console.error('Errore:', error);
+            } finally {
+                loadingDiv.classList.remove('active');
+                btn.disabled = false;
+                btn.textContent = '✨ Ottieni oroscopo reale';
+            }
+        }
+
+        function quickHoroscope(signName, element) {
+            document.querySelectorAll('.sign-card').forEach(c => c.classList.remove('selected'));
+            element.classList.add('selected');
+            document.getElementById('dailySignSelect').value = signName;
+            const dailyTab = document.querySelector('[data-tab="daily"]');
+            switchTab('daily', dailyTab);
+            setTimeout(() => getDailyHoroscope(), 200);
+        }
+
+        // ============ CALCOLA SEGNO ============
+        function findSign() {
+            const dateVal = document.getElementById('birthDate').value;
+            const resultDiv = document.getElementById('signResult');
+
+            if (!dateVal) {
+                showMessage(resultDiv, '⚠️ Inserisci la data di nascita.', 'error');
+                return;
+            }
+
+            const date = new Date(dateVal + 'T00:00:00');
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            
+            let sign = null;
+            
+            for (const s of zodiacSigns) {
+                if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) {
+                    sign = zodiacSigns[11]; break;
+                }
+                if (month === s.month && day >= s.day) {
+                    sign = s; break;
+                }
+            }
+            if (!sign) {
+                for (let i = zodiacSigns.length - 1; i >= 0; i--) {
+                    if (month === zodiacSigns[i].month && day < zodiacSigns[i].day) continue;
+                    if (month < zodiacSigns[i].month) continue;
+                    sign = zodiacSigns[i]; break;
+                }
+            }
+            if (!sign) sign = zodiacSigns[11];
+
+            const elemClass = 'element-' + sign.element.toLowerCase();
+            const birthDateFormatted = date.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            resultDiv.innerHTML = `
+                <span class="big-emoji">${sign.emoji}</span>
+                <p class="big-text">${sign.name}</p>
+                <p style="text-align:center; color:var(--text-secondary);">Nato il ${birthDateFormatted}</p>
+                <p style="text-align:center; margin:10px 0;">
+                    <span class="element-tag ${elemClass}">${sign.element}</span>
+                    <span class="element-tag" style="background:rgba(255,215,0,0.2);color:#ffd700;">${sign.quality}</span>
+                </p>
+                <p style="text-align:center; color:var(--text-secondary);">Governato da: <strong>${sign.ruling}</strong></p>
+                <p style="text-align:center; color:var(--text-secondary);">📆 ${sign.dates}</p>
+                <div class="result-highlight">
+                    <p style="color:var(--text-secondary);">${sign.traits}</p>
+                </div>
+                <button class="btn-primary btn-small" style="margin-top:15px;" 
+                        onclick="document.getElementById('dailySignSelect').value='${sign.name}'; 
+                                 switchTab('daily', document.querySelector('[data-tab=daily]')); 
+                                 setTimeout(getDailyHoroscope, 300);">
+                    📅 Leggi oroscopo reale di oggi
+                </button>
+            `;
+            resultDiv.classList.add('show');
+        }
+
+        // ============ COMPATIBILITÀ ============
+        function checkLove() {
+            const sign1 = document.getElementById('sign1Select').value;
+            const sign2 = document.getElementById('sign2Select').value;
+            const resultDiv = document.getElementById('compResult');
+
+            if (!sign1 || !sign2) {
+                showMessage(resultDiv, '⚠️ Seleziona entrambi i segni.', 'error');
+                return;
+            }
+            if (sign1 === sign2) {
+                showMessage(resultDiv, '🤔 Seleziona due segni diversi.', 'error');
+                return;
+            }
+
+            const s1 = zodiacSigns.find(s => s.name === sign1);
+            const s2 = zodiacSigns.find(s => s.name === sign2);
+
+            const elements = { 'Fuoco': 1, 'Terra': 2, 'Aria': 3, 'Acqua': 4 };
+            const e1 = elements[s1.element];
+            const e2 = elements[s2.element];
+            
+            let baseScore = 65;
+            let analysis = '';
+            
+            if (e1 === e2) {
+                baseScore = 88;
+                analysis = `Entrambi appartenete all'elemento ${s1.element}. Comprensione istintiva e profonda. Condividete valori simili.`;
+            } else if ((e1 === 1 && e2 === 3) || (e1 === 3 && e2 === 1)) {
+                baseScore = 82;
+                analysis = 'Fuoco e Aria si alimentano a vicenda. Passione e comunicazione creano una coppia dinamica.';
+            } else if ((e1 === 2 && e2 === 4) || (e1 === 4 && e2 === 2)) {
+                baseScore = 80;
+                analysis = 'Terra e Acqua creano un terreno fertile per l\'amore. Stabilità ed emotività in perfetto equilibrio.';
+            } else if ((e1 === 1 && e2 === 2) || (e1 === 2 && e2 === 1)) {
+                baseScore = 60;
+                analysis = 'Fuoco e Terra: combinazione che richiede lavoro. Passione vs stabilità.';
+            } else if ((e1 === 1 && e2 === 4) || (e1 === 4 && e2 === 1)) {
+                baseScore = 55;
+                analysis = 'Fuoco e Acqua: opposti che possono creare vapore se ben bilanciati.';
+            } else {
+                baseScore = 58;
+                analysis = 'Terra e Aria: mondi diversi che possono imparare molto l\'uno dall\'altro.';
+            }
+
+            const score = Math.min(99, Math.max(50, baseScore + Math.floor(Math.random() * 11) - 5));
+            const emoji = score >= 90 ? '🔥' : score >= 80 ? '💖' : score >= 70 ? '💕' : score >= 60 ? '💗' : '💝';
+
+            resultDiv.innerHTML = `
+                <p class="comp-score">${emoji} ${score}%</p>
+                <p style="text-align:center;font-size:1.5rem;">${s1.emoji} 💫 ${s2.emoji}</p>
+                <div style="display:flex;justify-content:center;gap:10px;margin:10px 0;">
+                    <span class="element-tag element-${s1.element.toLowerCase()}">${s1.name} · ${s1.element}</span>
+                    <span class="element-tag element-${s2.element.toLowerCase()}">${s2.name} · ${s2.element}</span>
+                </div>
+                <div class="result-highlight"><p style="color:var(--text-secondary);">${analysis}</p></div>
+            `;
+            resultDiv.classList.add('show');
+        }
+
+        // ============ FASE LUNARE ============
+        function showMoonPhase() {
+            const resultDiv = document.getElementById('moonResult');
+            const today = new Date();
+            const lp = 2551443;
+            const newMoon = new Date(2024, 0, 11, 11, 57);
+            const diff = today.getTime() - newMoon.getTime();
+            const daysSinceNew = diff / (1000 * 60 * 60 * 24);
+            const phase = ((daysSinceNew % 29.53058867) / 29.53058867);
+            
+            let phaseName, phaseEmoji, phaseDesc;
+            if (phase < 0.03 || phase > 0.97) {
+                phaseName = 'Luna Nuova 🌑'; phaseEmoji = '🌑';
+                phaseDesc = 'Momento di nuovi inizi. Pianta semi di intenzione e inizia nuovi progetti.';
+            } else if (phase < 0.22) {
+                phaseName = 'Luna Crescente 🌒'; phaseEmoji = '🌒';
+                phaseDesc = 'Energia di crescita. Agisci sulle tue intenzioni.';
+            } else if (phase < 0.28) {
+                phaseName = 'Primo Quarto 🌓'; phaseEmoji = '🌓';
+                phaseDesc = 'Sfide e decisioni. Supera gli ostacoli con determinazione.';
+            } else if (phase < 0.47) {
+                phaseName = 'Gibbosa Crescente 🌔'; phaseEmoji = '🌔';
+                phaseDesc = 'Raffinamento e preparazione. Analizza i progressi.';
+            } else if (phase < 0.53) {
+                phaseName = 'Luna Piena 🌕'; phaseEmoji = '🌕';
+                phaseDesc = 'Culmine energetico. Celebra, rilascia, pratica gratitudine.';
+            } else if (phase < 0.72) {
+                phaseName = 'Gibbosa Calante 🌖'; phaseEmoji = '🌖';
+                phaseDesc = 'Condivisione e gratitudine. Diffondi ciò che hai imparato.';
+            } else if (phase < 0.78) {
+                phaseName = 'Ultimo Quarto 🌗'; phaseEmoji = '🌗';
+                phaseDesc = 'Riflessione e rilascio. Lascia andare ciò che non serve.';
+            } else {
+                phaseName = 'Luna Calante 🌘'; phaseEmoji = '🌘';
+                phaseDesc = 'Riposo e rigenerazione. Preparati al nuovo ciclo.';
+            }
+
+            const moonSignIndex = Math.floor(today.getDate() / 2.5) % 12;
+            const moonSign = zodiacSigns[moonSignIndex];
+
+            resultDiv.innerHTML = `
+                <div style="text-align:center;font-size:5rem;margin:20px 0;">${phaseEmoji}</div>
+                <p style="text-align:center;font-family:'Orbitron',sans-serif;font-size:1.3rem;">${phaseName}</p>
+                <div class="result-highlight"><p style="color:var(--text-secondary);">${phaseDesc}</p></div>
+                <p style="text-align:center;margin-top:10px;"><strong>Segno lunare approssimativo:</strong> ${moonSign.emoji} ${moonSign.name}</p>
+            `;
+            resultDiv.classList.add('show');
+        }
+
+        // ============ UTILITY ============
+        function showMessage(div, msg, type) {
+            div.innerHTML = `<p style="text-align:center;color:${type==='error'?'var(--error)':'var(--text-secondary)'};">${msg}</p>`;
+            div.className = 'result-box show';
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            document.getElementById('themeIcon').textContent = next === 'light' ? '☀️' : '🌙';
+            document.getElementById('themeText').textContent = next === 'light' ? 'Light' : 'Dark';
+        }
+
+        // Avvia
+        init();
+    </script>
+</body>
+</html>
